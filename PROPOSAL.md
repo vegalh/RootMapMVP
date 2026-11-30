@@ -10,7 +10,7 @@ My final project builds on **RootMap**, a bilingual (English / 简体中文) Mon
 
 | # | Idea (one sentence) | Who it is for | The need it meets | Where its data comes from |
 |---|---|---|---|---|
-| 1 | **Ask RootMap**: a parent describes, in their own words, what their child is doing right now, and gets back three activities from RootMap's catalog that fit, each with one line on why. | A parent of a toddler, e.g. a parent whose 2-year-old keeps pouring water out of every cup. | Turning a messy, everyday moment ("he won't stop climbing the bookshelf") into something useful to do, without already knowing the Montessori words to search for. | The parent's typed sentence, the child's age band, and RootMap's existing catalog of 186 activities and songs, ranked by a language model (Claude API) called from a server function. |
+| 1 | **Ask RootMap**: a parent describes, in their own words, what their child is doing right now, and gets back three activities from RootMap's catalog that fit, each with one line on why. | A parent of a toddler, e.g. a parent whose child keeps pouring water onto tissues and wiping the floor until the bathroom is soaked. | Turning a messy, everyday moment ("he won't stop climbing the bookshelf") into something useful to do, without already knowing the Montessori words to search for. | The parent's typed sentence, the child's age band, and RootMap's existing catalog of 186 activities and songs, ranked by a language model (Claude API) called from a server function. |
 | 2 | **Classroom Notes**: a Montessori guide (teacher) sends a short weekly note about a child, and it appears in that child's journal at home. | A Montessori classroom guide with 20+ children. | Keeping parents informed without writing a long report for every child. | Typed by the guide, stored in a new table and shared with that child's family. |
 | 3 | **Printed Growth Book**: once a month, turn a child's Moments into a printable PDF booklet for grandparents. | A grandparent who doesn't use a smartphone. | Seeing the grandchild's month on paper. | The family's own Moments and photos, already in RootMap. |
 
@@ -18,11 +18,19 @@ My final project builds on **RootMap**, a bilingual (English / 简体中文) Mon
 
 > Prompt used: "Here are my three ideas for the final project: (1) Ask RootMap … (2) Classroom Notes … (3) Printed Growth Book …. Ask me one question at a time about who will use each one, what they need, and where its data comes from. Do not pick one for me and do not suggest new ideas."
 
-<!-- TODO (me): run this conversation myself and paste the questions and my answers here before submitting. -->
+| # | Idea | Question the agent asked | My answer |
+|---|---|---|---|
+| 1 | Ask RootMap | Think of one real parent who would use this. Tell me about the last time their child did something and they didn't know what to do with it. What was the child doing, and what did the parent end up doing? | The child was pouring water onto tissues and then wiping the floor, but it just kept getting wetter. The parent had to stop them and close the bathroom door. |
+| 2 | Ask RootMap | When would the parent type a question into RootMap, and what words would they use? | They would want controllable water activities, or activities that don't make the mess. |
+| 3 | Ask RootMap | Ask RootMap only picks from RootMap's own catalog. If nothing fits well (e.g. "a water activity with no mess at all"), what should happen? | Show the closest one. The parent will see the activity's safety notes. |
+| 4 | Classroom Notes | Do you know a Montessori guide who would use this? How do they tell parents about a child's week today? | Yes. They use an app, Procare. |
+| 5 | Classroom Notes | If the guide already sends updates through Procare, what's missing? What would make them switch or add something? | Planning. They will not switch, but would use something alongside Procare. |
+| 6 | Printed Growth Book | Who is the grandparent, and how do they see photos of the grandchild today? | Skipped for now. |
 
-| Question the agent asked | My answer |
-|---|---|
-| _to fill in_ | _to fill in_ |
+**What the questions changed:**
+- Idea 1's need is sharper than I first wrote. The parent doesn't only want to know "what is my child doing". They want an activity that gives the same urge (pouring, wiping) **a controlled place to happen, or one that doesn't make a mess**. A good answer for my example is a contained pouring activity (RootMap has *Pouring to 3 Cups* and *Pour Between Bowls*), not a ban on water.
+- When nothing fits exactly, the closest match is still the right answer, because every RootMap activity page carries its own safety notes.
+- My reason for rejecting idea 2 changed (see below).
 
 ## The idea I picked: 1, Ask RootMap
 
@@ -30,7 +38,7 @@ RootMap's catalog is large (186 items), but a parent can only find an activity b
 
 ### Why I rejected the other two
 
-- **2. Classroom Notes, rejected because of the person and the data.** I don't have a Montessori guide who would use it, so I couldn't test it with a real user before the deadline. And the data path is not new: RootMap's shared child profiles already let someone outside the family be invited to a child's circle with "Add & Edit" access and write Moments. A guide's note would mostly be that existing feature with a new label, so it would not be significantly different from work I've already done.
+- **2. Classroom Notes, rejected because of the person and the data.** I do know a guide who could use it, but they already send parents updates through Procare and won't switch. What they're missing is planning, not a way to send notes, so "send a weekly note" meets a need they don't have. Their classroom data would also stay in Procare, so RootMap would be a second place to type the same things. And the part of the idea that is about sending notes isn't new: RootMap's shared child profiles already let someone outside the family join a child's circle with "Add & Edit" access and write Moments.
 - **3. Printed Growth Book, rejected because of the need.** The need is real, but RootMap's Weekly Recap already makes a shareable picture of a week's Moments, which a family can print or send. A monthly PDF would mostly repeat that feature, and the hard part (page layout for print) is not where I want to learn this term.
 
 ## Features (all new; none exist in RootMap today)
