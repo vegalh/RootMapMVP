@@ -25,12 +25,13 @@ My final project builds on **RootMap**, a bilingual (English / 简体中文) Mon
 | 3 | Ask RootMap | Ask RootMap only picks from RootMap's own catalog. If nothing fits well (e.g. "a water activity with no mess at all"), what should happen? | Show the closest one. The parent will see the activity's safety notes. |
 | 4 | Classroom Notes | Do you know a Montessori guide who would use this? How do they tell parents about a child's week today? | Yes. They use an app, Procare. |
 | 5 | Classroom Notes | If the guide already sends updates through Procare, what's missing? What would make them switch or add something? | Planning. They will not switch, but would use something alongside Procare. |
-| 6 | Printed Growth Book | Who is the grandparent, and how do they see photos of the grandchild today? | Skipped for now. |
+| 6 | Printed Growth Book | Who is the grandparent, and how do they see photos of the grandchild today? | They usually see pictures on WeChat, or the parent shows them on the phone. |
 
 **What the questions changed:**
 - Idea 1's need is sharper than I first wrote. The parent doesn't only want to know "what is my child doing". They want an activity that gives the same urge (pouring, wiping) **a controlled place to happen, or one that doesn't make a mess**. A good answer for my example is a contained pouring activity (RootMap has *Pouring to 3 Cups* and *Pour Between Bowls*), not a ban on water.
 - When nothing fits exactly, the closest match is still the right answer, because every RootMap activity page carries its own safety notes.
 - My reason for rejecting idea 2 changed (see below).
+- Idea 3's grandparent already sees photos, on WeChat or on the parent's phone, so paper isn't how they get them today.
 
 ## The idea I picked: 1, Ask RootMap
 
@@ -39,7 +40,7 @@ RootMap's catalog is large (186 items), but a parent can only find an activity b
 ### Why I rejected the other two
 
 - **2. Classroom Notes, rejected because of the person and the data.** I do know a guide who could use it, but they already send parents updates through Procare and won't switch. What they're missing is planning, not a way to send notes, so "send a weekly note" meets a need they don't have. Their classroom data would also stay in Procare, so RootMap would be a second place to type the same things. And the part of the idea that is about sending notes isn't new: RootMap's shared child profiles already let someone outside the family join a child's circle with "Add & Edit" access and write Moments.
-- **3. Printed Growth Book, rejected because of the need.** The need is real, but RootMap's Weekly Recap already makes a shareable picture of a week's Moments, which a family can print or send. A monthly PDF would mostly repeat that feature, and the hard part (page layout for print) is not where I want to learn this term.
+- **3. Printed Growth Book, rejected because of the need.** I pictured a grandparent who doesn't use a smartphone, but the grandparents I asked about already see the grandchild's photos on WeChat or when the parent shows them on the phone. A printed book would meet a need they mostly don't have. Where photos do help, RootMap's Weekly Recap already makes a shareable picture of a week's Moments that a parent can send on WeChat. A monthly PDF would mostly repeat that feature.
 
 ## Features (all new; none exist in RootMap today)
 
