@@ -20,6 +20,8 @@
 
 **Live link:** https://vegalh.github.io/rootmapmvp/ (no sign-in needed; works on a phone and a laptop)
 
+**Website:** https://myrootmap.com, RootMap's landing page with the articles I wrote for parents (it links to the app).
+
 Everything RootMap had before the final project is earlier work (see [PROPOSAL.md](PROPOSAL.md), "Where this project starts"). The final project is **Ask RootMap**, planned in [PROPOSAL.md](PROPOSAL.md), [PRD.md](PRD.md) and [DESIGN.md](DESIGN.md), with project rules in [AGENTS.md](AGENTS.md).
 
 ### The person and the need
@@ -115,7 +117,7 @@ The states and what each should look like are in [PROPOSAL.md](PROPOSAL.md), "St
 1. I grew the catalog from 33 to 80 activities chosen for home ([`28dce12`](https://github.com/vegalh/RootMapMVP/commit/28dce12) → [`2398427`](https://github.com/vegalh/RootMapMVP/commit/2398427), 17–20 October), then added 51 activities for babies and 55 music activities and songs, 186 in all. When they tried it again, they liked it.
 2. I made the five steps clearer, and added safety warnings to the activity pages.
 
-**What it led to:** the families' questions showed me that parents need help with *how* to do an activity, not only *which* one. That led to a landing page with articles I wrote, and to plans for onboarding and parenting tips. It's also why every Ask RootMap answer opens the full activity page, with its steps and safety notes, instead of the model writing its own instructions. None of the testers noticed that the children's photos in the app are AI-generated.
+**What it led to:** the families' questions showed me that parents need help with *how* to do an activity, not only *which* one. That led to a landing page with articles I wrote ([myrootmap.com](https://myrootmap.com)), and to plans for onboarding and parenting tips. It's also why every Ask RootMap answer opens the full activity page, with its steps and safety notes, instead of the model writing its own instructions. None of the testers noticed that the children's photos in the app are AI-generated.
 
 This test covered the catalog, not Ask RootMap itself. A test of Ask RootMap with one of these families is on the Later list in [PRD.md](PRD.md).
 
