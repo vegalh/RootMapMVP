@@ -1,0 +1,7 @@
+{
+  "name": "rootmap-ask-api",
+  "private": true,
+  "type": "module",
+  "description": "Ask RootMap's Vercel function. No dependencies: Node's built-in fetch and crypto.",
+  "engines": { "node": "22.x" }
+}
