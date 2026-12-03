@@ -44,9 +44,6 @@ function cors(request) {
 
 const json = (request, status, body) => new Response(JSON.stringify(body), { status, headers: { ...cors(request), "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
-export function OPTIONS(request) {
-  return new Response(null, { status: 204, headers: cors(request) });
-}
 
 // true = this visitor may ask; false = today's 20 are used. Throws when the limit can't be checked (then we refuse:
 // an unchecked limit could run up the bill).
@@ -76,7 +73,7 @@ export function parseSuggestions(text) {
     .slice(0, 3);
 }
 
-export async function POST(request) {
+async function suggest(request) {
   let input;
   try { input = await request.json(); } catch { return json(request, 400, { error: "bad json" }); }
   const question = typeof input?.question === "string" ? input.question.replace(/\s+/g, " ").trim() : "";
@@ -123,3 +120,14 @@ export async function POST(request) {
     return json(request, 502, { error: "model unavailable" });
   }
 }
+
+// One handler for every method: Vercel answered the browser's CORS preflight (OPTIONS with
+// Access-Control-Request-Method) with a 404 when the methods were separate exports, so the live site could never
+// reach the model (found by the live run of tests/e2e/ask.mjs on 2026-12-02).
+export default {
+  async fetch(request) {
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(request) });
+    if (request.method !== "POST") return json(request, 405, { error: "POST only" });
+    return suggest(request);
+  },
+};
