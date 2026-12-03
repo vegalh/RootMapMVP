@@ -46,6 +46,8 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
           VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
           VITE_ROOTMAP_SHARED_SYNC: ${{ vars.VITE_ROOTMAP_SHARED_SYNC }}
+          # Ask RootMap's Vercel function (ask-api/). Public address, not a secret; a repository variable overrides it.
+          VITE_ROOTMAP_ASK_URL: ${{ vars.VITE_ROOTMAP_ASK_URL || 'https://rootmap-ask.vercel.app/api/suggest' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
