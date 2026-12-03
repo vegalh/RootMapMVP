@@ -110,6 +110,7 @@ AI tools get Montessori wrong often: there is a lot of false Montessori material
 - When a photo or a title is all you have, ask; don't describe what the activity "probably" is.
 - Every activity keeps its five steps and its safety note. Families in the user test missed the steps until they were made clearer; don't shorten or merge them.
 - Ask RootMap's model only **chooses** from the catalog and writes one reason sentence. Its prompt must keep forbidding new activities, materials and steps, and medical, behavioural or developmental advice.
+- Test questions for Ask RootMap come from real situations parents described (pouring water onto tissues, wanting to wash dishes), and each expects a real catalog activity that gives the urge a place. Never use a behaviour RootMap shouldn't encourage (climbing a bookshelf) as a test that expects activities for it.
 - Photos of children in the app are AI-generated or used with permission; never add a real child's photo the owner didn't supply.
 
 ## Network calls and keys

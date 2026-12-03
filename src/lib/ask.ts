@@ -68,7 +68,7 @@ const stem = (w: string) => w.length > 5 && w.endsWith("ing") ? w.slice(0, -3) :
 
 // The pieces of a question searched one by one: English words of 3+ letters that aren't common words (by their stem),
 // and for each run of Chinese, which has no spaces, every two-character piece and each uncommon single character:
-// "爬书架" → 爬书, 书架, 爬, 书, 架.
+// "想洗碗" → 想洗, 洗碗, 想, 洗, 碗.
 export function questionWords(question: string): string[] {
   const q = question.toLowerCase();
   const out = new Set<string>();
@@ -81,7 +81,7 @@ export function questionWords(question: string): string[] {
 }
 
 // Keyword matches for the question: the whole question first (today's search), then word by word. A rare word counts
-// for more than a common one (爬 "climb" is in 3 activities, 书 "book" in many), so the most specific matches come
+// for more than a common one ("tissue" is in few activities, "water" in many), so the most specific matches come
 // first. Only activities that suit the child's age, at most 3.
 export function keywordFallback(question: string, years: number | undefined, items: CatalogItem[] = catalogItems()): Activity[] {
   const whole = searchCatalog(question, { within: items }).filter(a => fits(a, years));

@@ -105,7 +105,7 @@ The card uses the existing tokens only (`src/index.css`, so dark mode follows): 
 
 | Suite | Covers |
 |---|---|
-| `tests/unit/ask.test.ts` | `validateSuggestions`: fake ids, wrong age, duplicates, long reasons, bad shapes. `keywordFallback`: "pouring water everywhere", "climbing the bookshelf" and "爬书架" find matches word by word, nonsense finds nothing. `askRootMap` with a stubbed fetch: suggestions, a 500 (fallback), a 429 (limit), a timeout, a thrown network error. `ask-api/catalog.json` matches `compactCatalog()`. |
+| `tests/unit/ask.test.ts` | `validateSuggestions`: fake ids, wrong age, duplicates, long reasons, bad shapes. `keywordFallback`: real situations from the test families ("he keeps pouring water onto tissues", "他老是想帮忙洗碗", "she wants to help me cook" …) find the matching practical-life activity word by word; nonsense finds nothing. `askRootMap` with a stubbed fetch: suggestions, a 500 (fallback), a 429 (limit), a timeout, a thrown network error. `ask-api/catalog.json` matches `compactCatalog()`. |
 | `tests/db/suggestions.test.ts` | The 21st call in a day returns false; another visitor is unaffected; anon can't read or insert rows directly. |
 | Live checks (by looking) | Every state in PROPOSAL.md, "States to test", on the live link, results and date in README.md ## Tests. |
 

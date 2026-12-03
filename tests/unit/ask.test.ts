@@ -30,27 +30,27 @@ test("ask: answers of the wrong shape give nothing", () => {
   for (const raw of [null, {}, { suggestions: "x" }, { suggestions: [{ id: 3 }] }, []]) assert.deepEqual(validateSuggestions(raw, TWO), []);
 });
 
-test("ask: the keyword fallback finds something for full sentences today's search misses", () => {
-  for (const q of ["pouring water everywhere", "climbing the bookshelf", "爬书架"]) {
-    const found = keywordFallback(q, undefined);
-    assert.ok(found.length > 0 && found.length <= 3, q);
-  }
-  assert.ok(ids(keywordFallback("climbing the bookshelf", undefined)).includes("cushion-mountain"));
-  assert.deepEqual(keywordFallback("xyzzy", undefined), []);
-});
-
-test("ask: word by word, a sentence about climbing finds the climbing songs for a two-year-old", () => {
-  assert.deepEqual(ids(keywordFallback("climbing the bookshelf", TWO)), ["song-11"]);
-  assert.ok(ids(keywordFallback("爬书架", TWO)).includes("song-43"));
+// Real situations from the test families, each with a real practical-life activity that gives the urge a place.
+test("ask: the keyword fallback finds real activities for the sentences parents type (today's search finds none)", () => {
+  const cases: [string, string][] = [
+    ["he keeps pouring water onto tissues", "pouring-to-cups"],
+    ["他总是把水倒在纸巾上", "pouring-to-cups"],
+    ["he wants to wash the dishes with me", "washing-dishes"],
+    ["他老是想帮忙洗碗", "washing-dishes"],
+    ["she wants to help me cook", "scrubbing-potatoes"],
+    ["she keeps opening and closing the lids", "opening-lids"],
+  ];
+  for (const [q, expected] of cases) assert.ok(ids(keywordFallback(q, TWO)).includes(expected), `${q} → ${ids(keywordFallback(q, TWO))}`);
+  assert.deepEqual(keywordFallback("xyzzy", TWO), []);
 });
 
 test("ask: the keyword fallback only suggests what suits the child's age", () => {
-  for (const a of keywordFallback("pouring water everywhere", TWO)) assert.ok(suitsAge(a, TWO), a.id);
+  for (const q of ["he keeps pouring water onto tissues", "她想帮我做饭"]) for (const a of keywordFallback(q, TWO)) assert.ok(suitsAge(a, TWO), a.id);
 });
 
 test("ask: question words leave out common words and split Chinese into pairs", () => {
-  assert.deepEqual(questionWords("He keeps climbing the bookshelf"), ["climb", "bookshelf"]);
-  assert.deepEqual(questionWords("她总是爬书架"), ["她总", "总是", "是爬", "爬书", "书架", "爬", "书", "架"]);
+  assert.deepEqual(questionWords("He keeps pouring water onto tissues"), ["pour", "water", "tissue"]);
+  assert.deepEqual(questionWords("她想洗碗"), ["她想", "想洗", "洗碗", "想", "洗", "碗"]);
 });
 
 test("ask: a good answer becomes suggestions", async () => {
