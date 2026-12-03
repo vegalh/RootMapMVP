@@ -38,10 +38,10 @@ RootMap has 186 activities and songs, but a parent finds one only by browsing or
 
 | # | Feature | Done when |
 |---|---|---|
-| F1 | Ask box on Today and Discover | The box shows on Today and at the top of Discover › Activities, in the parent's language, only when the build has cloud on and the parent is signed in. Guests see nothing new. |
+| F1 | Ask box on Today and Discover | The box shows on Today and at the top of Discover › Activities, in the parent's language, only when the build has cloud on and the parent is signed in. Guests see nothing new. The Ask button stays disabled until the box has text other than spaces, so an empty question is never sent. |
 | F2 | Grounded suggestions | Up to 3 cards, each opening the existing activity page (`#/activity/<id>`). Every id exists in `catalogItems()` and `suitsAge()` holds for the chosen child. Each card has a reason of 140 characters or fewer in the interface language. |
 | F3 | Server-side model call | The Claude API is called only by the `suggest-activities` Edge Function. No model key appears in the browser bundle (checked by the existing secret-key guard and a test). |
-| F4 | Safety net and fallback | Invalid or unsuitable ids are dropped. If no valid suggestion is left, or the call fails or takes more than 8 s, the app shows `searchCatalog()` results with "Here are some close matches." |
+| F4 | Safety net and fallback | Invalid or unsuitable ids are dropped. If no valid suggestion is left, or the call fails or takes more than 8 s, the app shows `searchCatalog()` results with "Here are some close matches." When the whole question finds nothing, each word is searched on its own; if that also finds nothing, a calm line says so and links to Discover. An answer that arrives after 8 s is ignored. |
 | F5 | Daily limit | No more than 20 requests per account per day, enforced on the server. Past the limit, the parent sees a gentle message and the keyword fallback. |
 | F6 | Recent questions | The last 5 questions are kept on this device only (setting `rootmap-ask-recent`), are never synced or exported in a backup, and can be cleared. |
 

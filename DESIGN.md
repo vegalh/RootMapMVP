@@ -82,10 +82,14 @@ No question text, no child, no answer is stored. RLS is on: users can't select, 
 2. Keep items where `findActivity(id)` exists and `suitsAge(activity, years)` holds.
 3. Drop duplicates, keep the first 3, and cut a reason to 140 characters.
 4. Zero left → fallback to `searchCatalog(question)` filtered by `suitsAge`, first 3, with "Here are some close matches." / "这些可能比较接近:".
+5. If the whole question finds nothing, `searchCatalog` is run on each word on its own (split on spaces; Chinese questions, which have no spaces, are split into two-character pieces), the results are merged in order of how many words matched, then filtered and cut to 3 as above.
+6. Still nothing → no cards, a calm line ("Nothing close yet. Browse Discover?" / "暂时没有接近的活动,去发现页看看?") linking to Discover.
+
+The 8 s timeout wins: an answer that arrives after the fallback is shown is ignored, so the cards never change under the parent's thumb.
 
 ## Screens
 
-- **Ask box:** one line of text, placeholder "What is your child doing or into right now?" / "孩子最近在做什么、喜欢什么?", an Ask button, and the privacy line under it. With 2+ children, child chips above (the existing `.child-checks` style, single select).
+- **Ask box:** one line of text, placeholder "What is your child doing or into right now?" / "孩子最近在做什么、喜欢什么?", an Ask button (disabled until the trimmed text is non-empty, so an empty question is never sent), and the privacy line under it. With 2+ children, child chips above (the existing `.child-checks` style, single select).
 - **Loading:** a soft "Finding ideas…" with the existing motion tokens; respects `prefersReducedMotion()`.
 - **Results:** up to 3 cards in the existing Discover card style, each with the reason in place of the description. "Ask something else" clears the box.
 - **Errors:** never a red error. The limit, a timeout or the model being down all lead to the fallback with a calm line.
@@ -100,7 +104,7 @@ No question text, no child, no answer is stored. RLS is on: users can't select, 
 
 | Suite | Covers |
 |---|---|
-| `tests/unit/ask.test.ts` | `validateSuggestions`: fake ids, wrong age, duplicates, long reasons, bad JSON, empty → fallback. `compactCatalog` matches `catalog.json`. |
+| `tests/unit/ask.test.ts` | `validateSuggestions`: fake ids, wrong age, duplicates, long reasons, bad JSON, empty → fallback. Per-word fallback for "climbing the bookshelf" and "爬书架"; nothing found → the Discover line. `compactCatalog` matches `catalog.json`. |
 | `tests/db/suggestions.test.ts` | The 21st request in a day is refused; one user can't read another's rows or insert directly. |
 | `tests/e2e/ask.mjs` | With the function stubbed: box hidden for guests, cards open the activity page, timeout shows the fallback, Chinese interface shows Chinese text. |
 | Manual eval (script) | The 20-question set against the real model: invalid id count, age mismatches, time per call. Results recorded in PROPOSAL.md. |
