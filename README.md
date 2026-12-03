@@ -16,6 +16,131 @@
 
 ---
 
+## Final project: Ask RootMap
+
+**Live link:** https://vegalh.github.io/rootmapmvp/ (no sign-in needed; works on a phone and a laptop)
+
+Everything RootMap had before the final project is earlier work (see [PROPOSAL.md](PROPOSAL.md), "Where this project starts"). The final project is **Ask RootMap**, planned in [PROPOSAL.md](PROPOSAL.md), [PRD.md](PRD.md) and [DESIGN.md](DESIGN.md), with project rules in [AGENTS.md](AGENTS.md).
+
+### The person and the need
+
+The people are two Chinese families I know who use RootMap at home: **郭京 (Guō Jīng)** and a parent from the **丁 (Dīng)** family. Their children are **火星 (Huǒxīng)**, a 2½-year-old boy who is the family's second child, and **晴好 (Qínghǎo)**, a girl the same age who is the family's first child.
+
+**The need:** a parent sees an everyday urge, like a toddler pouring water onto tissues until the bathroom floor is soaked, and wants a Montessori activity that gives that urge a contained place to happen. But they don't know the Montessori words to search for. RootMap's search matched words, not situations: "pouring water everywhere" found nothing.
+
+### What it does
+
+The parent types, in English or Chinese, what their child is doing or into right now. RootMap answers with up to three activities **from its own catalog of 186 activities and songs**, each with one sentence on why it fits. Each one opens the full activity page with its five steps and its safety notes. The model only chooses; it never writes activity content, because AI tools get Montessori content wrong (see "The required question" below).
+
+How it works: the page calls my own Vercel function ([ask-api/api/suggest.js](ask-api/api/suggest.js)), which checks a daily limit of 20 questions per visitor in Supabase, then calls a Claude model (`anthropic/claude-haiku-5.5`) through OpenRouter with instructions written for RootMap and these parents. The app checks every answer: only real catalog ids that suit the child's age are shown. If the model is down, slow (over 8 s), returns nothing usable, or the limit is reached, the parent gets keyword matches with a calm line, never an error.
+
+### How to use it
+
+1. Open the live link. Ask RootMap is the first card on **Today**, and at the top of **Discover › Activities**.
+2. With more than one child, tap the child you're asking about.
+3. Type what your child is doing, e.g. "he keeps pouring water onto tissues" or "他老是想帮忙洗碗", and tap **Ask**. Leave out names and private details.
+4. Tap a suggestion to open its activity page. **Ask something else** clears the box.
+
+To run it yourself: `npm install && npm run dev`, with `VITE_ROOTMAP_ASK_URL` set as in [.env.example](.env.example). Without it, the Ask box is hidden.
+
+## Frameworks and libraries
+
+Every version is pinned in [package.json](package.json).
+
+| Library or service | Version | Its job in RootMap |
+|---|---|---|
+| React, React DOM | 19.3.0 | Builds every screen as components, including the Ask box ([src/components/AskBox.tsx](src/components/AskBox.tsx)). |
+| Vite | 8.3.4 | Dev server and production build of the website. |
+| @vitejs/plugin-react | 6.1.2 | Lets Vite compile React's JSX. |
+| TypeScript | 5.9.3 | Type-checks the app (`npm run typecheck`). |
+| Tailwind CSS, @tailwindcss/vite | 4.3.3 | Utility CSS and the global stylesheet, with RootMap's own design tokens in [src/index.css](src/index.css). |
+| @fontsource/nunito, @fontsource/caveat | 5.3.0 | The body and heading fonts, bundled so they load in mainland China. |
+| @supabase/supabase-js | 2.117.3 | Optional account sign-in and sync (the earlier work). |
+| Supabase (Postgres) | — | Holds the daily limit table `suggestion_requests` (RLS on, no policies) and `take_suggestion_slot()` ([migration](supabase/migrations/20261202000100_suggestion_requests.sql)). Every table has Row Level Security. |
+| Vercel Functions | Node 22 | Runs [ask-api/api/suggest.js](ask-api/api/suggest.js), the only place the model key exists (as a Vercel setting). It has no npm dependencies. |
+| OpenRouter + Claude Haiku 5.5 | `anthropic/claude-haiku-5.5` | The model that chooses activities from the catalog. |
+| @capacitor/core, @capacitor/ios, @capacitor/cli | 8.5.3 | Wraps the same build as an iOS app (not part of the final project). |
+| @capacitor/local-notifications | 8.3.1 | The daily reminder in the iOS app. |
+| supabase (CLI) | 2.120.0 | Local database for tests, and applying migrations. |
+| pg, @types/pg | 8.23.1 | Database tests talk to the local Postgres directly. |
+| oxfmt | 0.2.0 | Code formatting. |
+| @types/node, @types/react, @types/react-dom | 22.20.5, 19.3.0, 19.3.0 | Type definitions for TypeScript. |
+
+No API key is in the repo: the build refuses secret keys in any `VITE_` variable, and the model key lives only in the `rootmap-ask` Vercel project's settings.
+
+## Tests
+
+The states and what each should look like are in [PROPOSAL.md](PROPOSAL.md), "States to test". All tests below were run on **2026-12-02 at about 20:00 EST**, after the last change to the code (`2574fe5`). The live site serves the build of `901ce70`; the commit after it changed only the Vercel function and the test.
+
+| Suite | Where it ran | Result |
+|---|---|---|
+| Unit tests, `npm test` (incl. [tests/unit/ask.test.ts](tests/unit/ask.test.ts): validation, keyword fallback, timeouts, the limit, what is sent) | my laptop | 266 passed, 0 failed |
+| `npm run typecheck` | my laptop | no errors |
+| Daily limit, [tests/db/suggestions.test.ts](tests/db/suggestions.test.ts) | local Supabase, and GitHub Actions on `901ce70` | 4 passed, 0 failed (CI: all database suites passed) |
+| Browser test of every state with a stub function, `npm run test:e2e:ask` | my laptop, headless Chrome at 390 px | 14 passed, 0 failed |
+| The same browser test **on the live link**, `RM_BASE=https://vegalh.github.io/rootmapmvp/ npm run test:e2e:ask` | live site + live Vercel function | 7 passed, 0 failed, 8 skipped (states that need the stub's slow, broken or limited answers) |
+
+**State by state, on the live link** (phone size in headless Chrome, 2026-12-02, plus screenshots I looked at):
+
+| # | State | Result |
+|---|---|---|
+| 1 | Keyword fallback, model unavailable | Pass: "Here are some close matches." with 3 activities, no error. |
+| 2 | Too slow (8 s) | Checked with the stub only (the live function can't be made slow on purpose). |
+| 3 | Nothing usable (made-up ids) | Checked with the stub only. |
+| 4 | A full sentence / nothing close | Pass: "he wants to wash the dishes with me" finds *Washing Dishes*; "xyzzy" shows "Nothing close yet." and the Discover button. |
+| 5–7 | Daily limit, per visitor, resets | The limit's database test passes locally and in CI; the app's limit message was checked with the stub. Not done live (it needs 21 real model calls). |
+| 8 | Hidden | Pass: `npm run dev` without `VITE_ROOTMAP_ASK_URL` shows no Ask box. |
+| 9 | Ready | Pass: the card on Today and on Discover, with chips for both demo children and the privacy line. |
+| 10 | Loading | Pass: "Finding ideas…". |
+| 11 | Suggestions from the model | **Not yet passed live:** the model key isn't set in Vercel yet, so the live function answers "not configured" and the app shows state 1. Checked with the stub. |
+| 12 | Chinese | Pass: Chinese card, placeholder, privacy line and fallback line. |
+| 13 | Two children | Checked with the stub (each chip sends its child's age; a suggestion outside it is dropped). |
+| 14 | Empty question | Pass: Ask stays disabled; nothing is sent. |
+
+**A test that failed, and its fix:** the first live run failed. Vercel answered the browser's CORS preflight with a 404, so the live site could never reach the function and always fell back to keywords. The stub tests couldn't catch this. Fixed in [`2574fe5`](https://github.com/vegalh/RootMapMVP/commit/2574fe5) and confirmed by the second live run.
+
+**Known weak spot:** without the model, word-by-word matching can pick a loosely related song (for a 3-year-old, "pouring water onto tissues" also matches *Au Clair de la Lune*). The model path is what fixes this.
+
+## User test
+
+**Who:** 郭京 and a parent from the 丁 family, with their children 火星 (a 2½-year-old boy, a second child) and 晴好 (a girl the same age, a first child). I gave RootMap to both families to use with their children, and asked them what they tried and where they got stuck.
+
+**What they tried:** finding activities to do at home with their child in Discover, then doing them with the child by following an activity's steps.
+
+**Where they got stuck:**
+1. **Too few activities.** With 33 activities, they said there wasn't enough, and that many weren't things you can do in a family home.
+2. **The child didn't follow.** They told me their child didn't do what they said. They had missed that every activity has five steps meant to be shown slowly, with time for the child to try and repeat.
+
+**What I changed:**
+1. I grew the catalog from 33 to 80 activities chosen for home ([`28dce12`](https://github.com/vegalh/RootMapMVP/commit/28dce12) → [`2398427`](https://github.com/vegalh/RootMapMVP/commit/2398427), 17–20 October), then added 51 activities for babies and 55 music activities and songs, 186 in all. When they tried it again, they liked it.
+2. I made the five steps clearer, and added safety warnings to the activity pages.
+
+**What it led to:** the families' questions showed me that parents need help with *how* to do an activity, not only *which* one. That led to a landing page with articles I wrote, and to plans for onboarding and parenting tips. It's also why every Ask RootMap answer opens the full activity page, with its steps and safety notes, instead of the model writing its own instructions. None of the testers noticed that the children's photos in the app are AI-generated.
+
+This test covered the catalog, not Ask RootMap itself. A test of Ask RootMap with one of these families is on the Later list in [PRD.md](PRD.md).
+
+## The required question
+
+> Pick one piece of AI output you did not accept as-is. What did it give you, what did you change, and how did you know it needed changing?
+
+**Commit [`58f5981`](https://github.com/vegalh/RootMapMVP/commit/58f5981)** ("Ask RootMap: test with real situations, not climbing the bookshelf").
+
+- **What the agent gave me:** test cases for the keyword fallback built around "climbing the bookshelf" and "爬书架". It tuned the search until those sentences returned climbing activities and songs, and wrote that into the unit tests and into the states in PROPOSAL.md.
+- **What I changed:** I rejected it. Climbing a bookshelf isn't a Montessori activity, and it isn't something RootMap should encourage, so a test that rewards finding "climbing" activities for it tests the wrong thing. The tests, the states and the model's instructions now use situations the test families actually described: pouring water onto tissues, wanting to wash the dishes, wanting to help cook. Each one expects a real practical-life activity from the catalog (*Pouring to 3 Cups*, *Washing Dishes*, *Scrubbing Potatoes*). I also added a rule to [AGENTS.md](AGENTS.md) so future test questions stay that way.
+- **How I knew:** from knowing Montessori and the families. The agent was matching words. It didn't ask whether the behaviour was one to give a place to, or one to redirect.
+
+It's the same problem I've had with AI and Montessori content all along. An agent once wrote a water-pouring activity for a photo of paper stars, and I corrected it in [`40e4191`](https://github.com/vegalh/RootMapMVP/commit/40e4191). That's why AGENTS.md now forbids agents from writing activity content I haven't supplied, and why Ask RootMap's model may only choose from the catalog.
+
+## What I learned
+
+- **AI gets Montessori wrong, confidently.** There's a lot of false Montessori material online, and models fill gaps with plausible inventions. The safe design was to let the model *choose* from content I checked, never write it, and to have the app check every id it returns.
+- **Testing with real parents changed the product more than any feature did.** 33 activities felt empty; 100+ felt worth opening. And a parent saying "my child doesn't listen" was really asking how to present an activity. That pushed me toward the steps, the safety notes, and the articles.
+- **Test on the live link, not only locally.** Every local test passed, and the live site still couldn't reach the model because of a CORS preflight. Only running the same test against the live link found it.
+- **Plan the failure states first.** Writing the states in PROPOSAL.md before the code showed that the keyword fallback returned an empty list for real sentences. Fixing that (word-by-word matching, English and Chinese) made the app useful even when the model is down or blocked, which matters for parents in mainland China.
+- **AI images were fine for this audience.** I replaced the children's photos with AI-generated ones, and none of the testers noticed or asked.
+
+---
+
 ## About
 
 RootMap is for parents and caregivers of toddlers and preschoolers (roughly ages 1 to 5), especially families drawn to Montessori ideas of independence, repetition and careful observation.
