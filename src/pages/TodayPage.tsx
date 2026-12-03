@@ -13,6 +13,8 @@ import { ROUTINES, againIdea, doneOrPlannedToday, showAnother, shownIdea, todays
 import { dayHash, pickForDay, pickMemory, recapEntries, recapWeekForToday, weekEntries, weekHighlights, weekRange, weekStart, type Memory } from "../lib/memories";
 import { todaysPlans } from "../lib/plans";
 import { thoughts } from "../data/thoughts";
+import AskBox from "../components/AskBox";
+import { askConfig } from "../lib/ask";
 import type { Child, Entry, Lang, LessonRecord, Plan } from "../types";
 
 // "last month" / "上个月", "3 weeks ago" / "3周前". Looking Back only shows memories at least a week old.
@@ -95,6 +97,8 @@ export function TodayPage({ entries, records, childrenData, plans, completePlan,
       </header>
       <main className="page-content today-page">
         <div className="hero-title"><p className="today-date">{dateLine}</p><h1>{t.todayTitle}</h1></div>
+
+        {askConfig.enabled && <AskBox childrenData={childrenData} open={openActivity} browse={openDiscover} t={t} />}
 
         {!childrenData.length && (
           <section className="today-welcome" aria-labelledby="today-welcome">

@@ -94,6 +94,7 @@ export const copy = {
     enjoysLabel: "Enjoys:", interestNames: { cooking: "cooking", home: "helping at home", independence: "doing it themselves", senses: "sensory play", words: "words and stories", nature: "nature", making: "making things", music: "music", numbers: "numbers", moving: "moving around" } as Record<string, string>,
     reminderTitle: "Daily idea reminder", reminderHint: "One gentle note a day with an idea for tonight. Nothing more.", reminderTime: "Time", reminderWebOnly: "Available in the iOS app", reminderDenied: "Notifications are turned off for RootMap. You can turn them on in your iPhone's Settings › RootMap.", reminderFailed: "The reminder couldn't be set. Please try again.", reminderBody: "Tonight: a 10-minute idea for {name}", reminderNoName: "your child", off: "Off",
     shareNoteTitle: "Share this week?", shareNote: "This picture leaves RootMap when you share it.", shareImageTitle: "Our week",
+    askTitle: "Ask RootMap", askPlaceholder: "What is your child doing or into right now?", askButton: "Ask", askPrivacy: "Please don't include names or private details.", askFor: "Ask about", askLoading: "Finding ideas…", askAgain: "Ask something else", askClose: "Here are some close matches.", askLimit: "You've asked a lot today. Ask again tomorrow.", askNothing: "Nothing close yet.", askBrowse: "Browse all activities", askResults: "Ideas for what you described",
     code: "en",
   },
   zh: {
@@ -185,6 +186,7 @@ export const copy = {
     enjoysLabel: "喜欢：", interestNames: { cooking: "做饭", home: "做家务", independence: "自己动手", senses: "感官游戏", words: "语言和故事", nature: "大自然", making: "动手创作", music: "音乐", numbers: "数字", moving: "运动" } as Record<string, string>,
     reminderTitle: "每日提醒", reminderHint: "每天一条温和的提醒，告诉你今晚可以做什么。仅此而已。", reminderTime: "时间", reminderWebOnly: "仅在 iOS 应用中可用", reminderDenied: "RootMap 的通知已关闭。可以在 iPhone 的“设置 › RootMap”中打开。", reminderFailed: "提醒没有设置成功，请再试一次。", reminderBody: "今晚：给{name}的10分钟小活动", reminderNoName: "孩子", off: "关闭",
     shareNoteTitle: "分享这一周？", shareNote: "分享后，这张图片会离开 RootMap。", shareImageTitle: "我们的一周",
+    askTitle: "问问 RootMap", askPlaceholder: "孩子最近在做什么、喜欢什么？", askButton: "问一问", askPrivacy: "请不要写名字或隐私信息。", askFor: "问的是", askLoading: "正在找点子…", askAgain: "换个问题", askClose: "这些可能比较接近：", askLimit: "今天问得比较多了，明天再来问吧。", askNothing: "暂时没有接近的活动。", askBrowse: "去看看全部活动", askResults: "根据你的描述找到的点子",
     code: "zh",
   },
 };

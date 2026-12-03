@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Icon } from "../components/Icon";
 import { PageHeader, FilterPill, Empty } from "../components/ui";
 import BooksBrowser from "../components/BooksBrowser";
+import AskBox from "../components/AskBox";
+import { askConfig } from "../lib/ask";
 import CollectionCard from "../components/CollectionCard";
 import { ACTIVITY_SETTINGS, MATERIAL_TYPES, activityAgeRanges, ageOptionsFor, ageTagLabel, catalogCategories, catalogItems, childAgeRanges, durationLabel, filterDiscoverActivities, findMusic, materialsTagLabel, suitableFirst } from "../lib/catalog";
 import { childShortName } from "../lib/children";
@@ -78,6 +80,7 @@ function ActivitiesBrowser({ saved, toggleSaved, open, childrenData, t }: { save
   const result = age === "All Ages" ? suitableFirst(found, childrenData) : found;
   return (
     <>
+      {askConfig.enabled && <AskBox childrenData={childrenData} open={open} browse={() => document.querySelector(".discover-search")?.scrollIntoView({ behavior: "smooth", block: "start" })} t={t} />}
       <label className="search discover-search"><Icon name="search" size={18} /><input value={q} onChange={e => setQ(e.target.value)} placeholder={t.searchActivities} /></label>
       <div className="filter-row">
         <FilterPill

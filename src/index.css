@@ -890,3 +890,27 @@ html[data-page-motion="tab"]::view-transition-old(root), html[data-page-motion="
 .kept-versions ul { list-style: none; margin: 10px 0 0; padding: 0; }
 .kept-versions li + li { margin-top: 10px; }
 .kept-versions li p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Ask RootMap (DESIGN.md "Screens" › Styling): existing tokens only, so dark mode follows. */
+.ask-box { margin: 4px 0 22px; padding: 16px; border: 1px solid var(--border); border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
+.ask-title { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 16px; font-weight: 800; color: var(--primary); }
+.ask-for { margin-bottom: 10px; }
+.ask-form { display: flex; gap: 8px; align-items: stretch; }
+.ask-form textarea { flex: 1; min-width: 0; min-height: 48px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--bg); color: var(--text); font: inherit; font-size: 16px; line-height: 1.35; resize: none; }
+.ask-form textarea:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+.ask-button { flex: 0 0 auto; min-width: 72px; min-height: 48px; padding: 0 16px; border: 0; border-radius: var(--radius-control); background: var(--primary); color: var(--on-primary); font-size: 15px; font-weight: 700; transition: opacity var(--dur-fast) var(--ease-out); }
+.ask-button:disabled { opacity: .45; }
+.ask-privacy { margin: 8px 2px 0; color: var(--muted); font-size: 12.5px; }
+.ask-status { margin: 14px 2px 0; color: var(--muted); font-size: 14px; font-weight: 600; }
+.ask-pulse { animation: ask-pulse 1.2s var(--ease-out) infinite alternate; }
+@keyframes ask-pulse { from { opacity: .45; } to { opacity: 1; } }
+.ask-results { display: grid; gap: 8px; margin-top: 14px; }
+.ask-heading { margin: 0 2px 2px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.ask-note { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--apricot); color: var(--text); font-size: 14px; line-height: 1.4; }
+.ask-row { display: grid; grid-template-columns: 56px 1fr 16px; gap: 12px; align-items: center; width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--text); text-align: left; }
+.ask-row img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
+.ask-row span { display: grid; gap: 3px; min-width: 0; }
+.ask-row strong { font-size: 15px; line-height: 1.25; }
+.ask-row small { color: var(--muted); font-size: 13px; line-height: 1.35; }
+.ask-row > svg { color: var(--muted); }
+.ask-link { justify-self: start; min-height: 40px; padding: 0 2px; border: 0; background: none; color: var(--primary); font-size: 14px; font-weight: 700; }
