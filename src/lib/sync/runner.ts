@@ -122,7 +122,11 @@ let syncAccount: { userId: string; familyId: string } | null = null;
 // SHA-256 of the bundled demo pictures, so a demo child still showing one isn't taken for the parent's own.
 let demoPhotoSha: Promise<string[]> | null = null;
 const bundledPhotoSha = () => (demoPhotoSha ??= Promise.all(initialChildren.map(async c => {
-  try { return await sha256Hex(await (await fetch(c.photo)).arrayBuffer()); } catch { return ""; }
+  try {
+    const response = await fetch(c.photo);
+    if (!response.ok) return "";
+    return await sha256Hex(await response.arrayBuffer());
+  } catch { return ""; }
 })).then(list => list.filter(Boolean)));
 async function importContext(): Promise<ImportContext | null> {
   const account = syncAccount;

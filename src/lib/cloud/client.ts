@@ -15,6 +15,7 @@ let client: Promise<SupabaseClient | null> | undefined;
 // by account, so another account signed in later on the same browser could otherwise be served a file or rows it may
 // not read. (The app keeps its own copy of every photo and record in IndexedDB, per account.) Record reads carry no
 // caching headers today; `no-store` keeps it that way whatever a proxy in front of the project adds.
+// It only adds `cache: "no-store"`: supabase-js itself catches a failed fetch and checks each response's status.
 const privateFetch: typeof fetch = (input, init) => {
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
   return url.includes("/storage/v1/object/") || url.includes("/rest/v1/") ? fetch(input, { ...init, cache: "no-store" }) : fetch(input, init);
