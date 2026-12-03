@@ -46,10 +46,10 @@ RootMap's catalog is large (186 items), but a parent can only find an activity b
 
 1. **Ask box.** A text box ("What is your child doing or into right now?") on Today and at the top of Discover, in English and Chinese.
 2. **Grounded suggestions.** Three activities from RootMap's own catalog that fit the child's age, each with a one-sentence reason in the parent's language, opening the existing activity page.
-3. **Server-side model call.** A new Supabase Edge Function, `suggest-activities`, that holds the model key and calls the Claude API. The key never reaches the browser.
+3. **Server-side model call.** A Vercel function, `ask-api/api/suggest.js`, that holds the model key and calls the model through OpenRouter. The key never reaches the browser. (First planned as a Supabase Edge Function; changed on 2026-12-02, see PRD.md Decisions.)
 4. **Safety net.** Any activity id the model returns that isn't in the catalog, or doesn't suit the age, is dropped. When the model is unavailable, too slow, or returns nothing usable, the app falls back to its existing keyword search, with a quiet note.
-5. **Daily limit.** A new table, `suggestion_requests`, counts requests per account per day so one account can't run up the bill.
-6. **Recent questions on this device.** The last few questions a parent asked stay on this device only (a new local setting, never synced), so they can ask again with one tap.
+5. **Daily limit.** A new table, `suggestion_requests`, counts requests per visitor per day so one visitor can't run up the bill. (First planned per account; changed so guests can ask too.)
+6. ~~**Recent questions on this device.**~~ Moved to the Later list in PRD.md on 2026-12-02.
 
 ## States to test
 
@@ -57,21 +57,20 @@ Each state the Ask box can be in, how to reach it, and what should appear. The l
 
 | # | State | What you do | What you should see |
 |---|---|---|---|
-| 1 | **Keyword fallback: model unavailable** | Signed in, ask "pouring water everywhere" while the `suggest-activities` function is stopped (or stubbed to return an error). | No red error and no endless spinner. The calm line "Here are some close matches." / "这些可能比较接近:" with up to 3 keyword matches that suit the child's age, each opening its activity page. |
+| 1 | **Keyword fallback: model unavailable** | Ask "pouring water everywhere" while the `suggest-activities` function is stopped (or stubbed to return an error). | No red error and no endless spinner. The calm line "Here are some close matches." / "这些可能比较接近:" with up to 3 keyword matches that suit the child's age, each opening its activity page. |
 | 2 | **Keyword fallback: too slow** | Stub the function to answer after 10 s, then ask. | "Finding ideas…" for 8 s, then the same fallback as state 1. A late answer that arrives after that is ignored, so the cards don't change under the parent's thumb. |
 | 3 | **Keyword fallback: nothing usable** | Stub the function to return only made-up ids, or only activities outside the child's age. | Every invalid suggestion is dropped and the fallback from state 1 appears. No made-up or wrong-age activity is shown. |
-| 4 | **Keyword fallback: a full sentence** | With the model unavailable, ask "climbing the bookshelf" or "爬书架" (today's `searchCatalog()` finds 0 for both). | Something better than an empty list: matches from searching each word on its own (e.g. *Cushion Mountain* for "climbing"). If even that finds nothing, a calm line saying so, with a link to browse Discover. |
-| 5 | **Daily limit reached** | Make 20 requests in one day with the same account, then ask a 21st time (on the local stack: run the db test, or lower the limit). | A gentle line that today's ideas are used up and the box works again tomorrow, with the keyword fallback below it. No error, no count of requests, and no model call is made (the server refuses before calling it). |
-| 6 | **Daily limit is per account** | After state 5, sign in with a second account and ask. | Account 2 gets normal suggestions. Account 1 is still at the limit on any device it signs in on. |
-| 7 | **Daily limit resets** | Ask with account 1 the next day (after midnight UTC). | Normal suggestions again. |
-| 8 | **Hidden** | Open Today and Discover as a guest, or with `VITE_ROOTMAP_ASK` off. | No Ask box and nothing new anywhere. |
-| 9 | **Ready** | Signed in, flag on, open Today, then Discover › Activities. | The box with "What is your child doing or into right now?", an Ask button and "Please don't include names or private details." With 2+ children, one child chip to choose. |
+| 4 | **Keyword fallback: a full sentence** | With the model unavailable, ask "climbing the bookshelf" or "爬书架" (today's `searchCatalog()` finds 0 for both). Then ask "xyzzy". | Something better than an empty list: matches from searching each word on its own (e.g. *Cushion Mountain* for "climbing"). For "xyzzy": "Nothing close yet. Browse all activities?" with a button to Discover. |
+| 5 | **Daily limit reached** | Ask 21 times in one day from the same phone and network (or run `tests/db/suggestions.test.ts`). | On the 21st: "You've asked a lot today. Ask again tomorrow." with the keyword fallback below it. No error, no count of requests, and no model call is made (the server refuses before calling it). |
+| 6 | **Daily limit is per visitor** | After state 5, ask from a different network (e.g. phone data instead of Wi-Fi). | Normal suggestions on the other network; the first one is still at the limit. |
+| 7 | **Daily limit resets** | Ask from the first network the next day (after midnight UTC). | Normal suggestions again. |
+| 8 | **Hidden** | Run a build without `VITE_ROOTMAP_ASK_URL` (`npm run dev` with no env file). | No Ask box and nothing new anywhere. |
+| 9 | **Ready** | On the live link, as a guest, open Today, then Discover › Activities. | The "Ask RootMap" card with "What is your child doing or into right now?", an Ask button and "Please don't include names or private details." With 2+ children, one child chip to choose. |
 | 10 | **Loading** | Ask a question on a normal connection. | "Finding ideas…", with no animation when the phone asks for reduced motion. |
 | 11 | **Suggestions** | Ask "pouring water everywhere" for a child aged about 2. | Up to 3 cards (e.g. *Pouring to 3 Cups*, *Pour Between Bowls*), each with a reason of 140 characters or fewer. Tapping a card opens `#/activity/<id>` with its safety notes. "Ask something else" clears the box. |
 | 12 | **Chinese** | Switch the interface to 中文 and ask "她总是爬书架". | Chinese titles, Chinese reasons and Chinese fallback lines. |
 | 13 | **Two children** | With a 1-year-old and a 4-year-old, ask the same question for each. | Different cards, each suiting the chosen child's age. |
-| 14 | **Recent questions** | Ask three questions, reload, open the box. | The three questions, newest first (at most 5). Tapping one asks it again. Clear removes them. They're not on another device or in a backup file. |
-| 15 | **Empty question** | Tap Ask with nothing typed, or only spaces. | Nothing is sent. The Ask button stays disabled until there's text. |
+| 14 | **Empty question** | Tap Ask with nothing typed, or only spaces. | Nothing is sent. The Ask button stays disabled until there's text. |
 
 ## What I do not know yet
 
