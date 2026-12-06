@@ -72,21 +72,21 @@ No API key is in the repo: the build refuses secret keys in any `VITE_` variable
 
 ## Tests
 
-The states and what each should look like are in [PROPOSAL.md](PROPOSAL.md), "States to test". All tests below were run on **2026-12-02 at about 20:00 EST**, after the last change to the code (`2574fe5`). The live site serves the build of `901ce70`; the commit after it changed only the Vercel function and the test.
+The states and what each should look like are in [PROPOSAL.md](PROPOSAL.md), "States to test". All tests below were run on **2026-12-06 at about 16:45 EST**, after the last change to the code (`44d61d9`, the Vercel function). The live site serves the build of `00a2a72`; the commit after it changed only the Vercel function.
 
 | Suite | Where it ran | Result |
 |---|---|---|
-| Unit tests, `npm test` (incl. [tests/unit/ask.test.ts](tests/unit/ask.test.ts): validation, keyword fallback, timeouts, the limit, what is sent) | my laptop | 266 passed, 0 failed |
+| Unit tests, `npm test` (incl. [tests/unit/ask.test.ts](tests/unit/ask.test.ts): validation, keyword fallback, timeouts, the limit, what is sent) | my laptop | 271 passed, 0 failed |
 | `npm run typecheck` | my laptop | no errors |
 | Daily limit, [tests/db/suggestions.test.ts](tests/db/suggestions.test.ts) | local Supabase, and GitHub Actions on `901ce70` | 4 passed, 0 failed (CI: all database suites passed) |
 | Browser test of every state with a stub function, `npm run test:e2e:ask` | my laptop, headless Chrome at 390 px | 14 passed, 0 failed |
-| The same browser test **on the live link**, `RM_BASE=https://vegalh.github.io/rootmapmvp/ npm run test:e2e:ask` | live site + live Vercel function | 7 passed, 0 failed, 8 skipped (states that need the stub's slow, broken or limited answers) |
+| The same browser test **on the live link**, `RM_BASE=https://vegalh.github.io/rootmapmvp/ npm run test:e2e:ask` | live site + live Vercel function with the model | 7 passed, 0 failed, 8 skipped (states that need the stub's slow, broken or limited answers); the live question got model suggestions: *Pouring to 3 Cups*, *Getting Water*, *Pouring Stars* |
 
-**State by state, on the live link** (phone size in headless Chrome, 2026-12-02, plus screenshots I looked at):
+**State by state, on the live link** (phone size in headless Chrome, 2026-12-02; states 1 and 11 rechecked 2026-12-06, plus screenshots I looked at):
 
 | # | State | Result |
 |---|---|---|
-| 1 | Keyword fallback, model unavailable | Pass: "Here are some close matches." with 3 activities, no error. |
+| 1 | Keyword fallback, model unavailable | Pass (2026-12-02, before the key was set): "Here are some close matches." with 3 activities, no error. Now that the model answers, checked with the stub. |
 | 2 | Too slow (8 s) | Checked with the stub only (the live function can't be made slow on purpose). |
 | 3 | Nothing usable (made-up ids) | Checked with the stub only. |
 | 4 | A full sentence / nothing close | Pass: "he wants to wash the dishes with me" finds *Washing Dishes*; "xyzzy" shows "Nothing close yet." and the Discover button. |
@@ -94,12 +94,14 @@ The states and what each should look like are in [PROPOSAL.md](PROPOSAL.md), "St
 | 8 | Hidden | Pass: `npm run dev` without `VITE_ROOTMAP_ASK_URL` shows no Ask box. |
 | 9 | Ready | Pass: the card on Today and on Discover, with chips for both demo children and the privacy line. |
 | 10 | Loading | Pass: "Finding ideas…". |
-| 11 | Suggestions from the model | **Not yet passed live:** the model key isn't set in Vercel yet, so the live function answers "not configured" and the app shows state 1. Checked with the stub. |
+| 11 | Suggestions from the model | Pass (2026-12-06): "he wants to wash the dishes with me" → *Washing Dishes*, *Hand Washing*, *Cleaning Mirror*, each with a one-sentence reason; "my toddler keeps pouring water onto tissues" → *Pouring to 3 Cups*, *Pouring Stars*, *Getting Water*; "他总想帮我洗碗" → Chinese reasons with *Washing Dishes* first. |
 | 12 | Chinese | Pass: Chinese card, placeholder, privacy line and fallback line. |
 | 13 | Two children | Checked with the stub (each chip sends its child's age; a suggestion outside it is dropped). |
 | 14 | Empty question | Pass: Ask stays disabled; nothing is sent. |
 
 **A test that failed, and its fix:** the first live run failed. Vercel answered the browser's CORS preflight with a 404, so the live site could never reach the function and always fell back to keywords. The stub tests couldn't catch this. Fixed in [`2574fe5`](https://github.com/vegalh/RootMapMVP/commit/2574fe5) and confirmed by the second live run.
+
+**A second failure, and its fix (2026-12-06):** once the key was set, the live function still answered "model unavailable". The Vercel logs showed the model's JSON was cut off: hidden reasoning used up the 400-token limit before the answer was finished (3 of 6 tries in a local rerun). Fixed in `44d61d9` by turning reasoning off and allowing 1000 tokens; then 8 of 8 tries were complete, about 1.5 s each.
 
 **Known weak spot:** without the model, word-by-word matching can pick a loosely related song (for a 3-year-old, "pouring water onto tissues" also matches *Au Clair de la Lune*). The model path is what fixes this.
 
