@@ -54,9 +54,45 @@ test("collections: calm-and-focused is concentration or self-regulation, 10 minu
   assert.deepEqual(matching("calm-and-focused", list), ["focus-10", "calm-5"]);
 });
 
-test("collections: weekend-kitchen is the Food Preparation topic", () => {
-  const list = [make("food", { topic: "Food Preparation" }), make("food-domain", { domains: ["Food Preparation"] })];
-  assert.deepEqual(matching("weekend-kitchen", list), ["food"]);
+test("collections: motor-skills is any domain containing 'Motor'", () => {
+  const list = [
+    make("fine-motor", { domains: ["Fine Motor Coordination"] }),
+    make("gross-motor", { domains: ["Gross Motor Coordination"] }),
+    make("no-motor", { domains: ["Concentration"] }),
+  ];
+  assert.deepEqual(matching("motor-skills", list), ["fine-motor", "gross-motor"]);
+});
+
+test("collections: at-the-park is the park setting", () => {
+  const list = [make("park", { settings: ["park"] }), make("home", { settings: ["home"] })];
+  assert.deepEqual(matching("at-the-park", list), ["park"]);
+});
+
+test("collections: on-the-go is the airplane or train setting", () => {
+  const list = [make("air", { settings: ["airplane"] }), make("train", { settings: ["train"] }), make("home", { settings: ["home"] })];
+  assert.deepEqual(matching("on-the-go", list), ["air", "train"]);
+});
+
+test("collections: weekend-projects is 15 minutes or more", () => {
+  const list = [make("short", { minutes: 10 }), make("long", { minutes: 15 }), make("longer", { minutes: 20 })];
+  assert.deepEqual(matching("weekend-projects", list), ["long", "longer"]);
+});
+
+test("collections: food-prep-simple is the Food Preparation topic with 4 materials or fewer", () => {
+  const list = [
+    make("simple", { topic: "Food Preparation", materials: ["a", "b", "c", "d"] }),
+    make("involved", { topic: "Food Preparation", materials: ["a", "b", "c", "d", "e"] }),
+    make("not-food", { topic: "Everyday Life", materials: ["a"] }),
+  ];
+  assert.deepEqual(matching("food-prep-simple", list), ["simple"]);
+});
+
+test("collections: food-prep-involved is the Food Preparation topic with 5 materials or more", () => {
+  const list = [
+    make("simple", { topic: "Food Preparation", materials: ["a", "b", "c", "d"] }),
+    make("involved", { topic: "Food Preparation", materials: ["a", "b", "c", "d", "e"] }),
+  ];
+  assert.deepEqual(matching("food-prep-involved", list), ["involved"]);
 });
 
 test("collections: autumn is the Seasons topic or a fall/autumn keyword (whole words only)", () => {

@@ -862,7 +862,8 @@ export default function App() {
       const result = await attempt();
       if (result.ok) {
         if (welcomeStart === "show") await saveSetting(WELCOME_KEY, "done");
-        afterSwitchTo(then ?? { toast: t.signedInAs.replace("{email}", email), screen: screen === "signIn" ? "profile" : undefined });
+        // Always land on Today after signing in, whether from the first-run Welcome screen or Profile > Sign in.
+        afterSwitchTo(then ?? { toast: t.signedInAs.replace("{email}", email), screen: "today" });
       }
       return result;
     } finally {

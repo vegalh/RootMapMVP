@@ -70,7 +70,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .screen.has-nav { padding-bottom: 96px; }
 .page-content { padding: 0 20px 120px; }
 .discover-page { padding-bottom: 140px; }
-.page-header { min-height: 130px; padding: var(--safe-top) 0 16px; display: flex; align-items: flex-end; gap: 10px; position: relative; }
+/* Sticky (like .detail-actions below) so the Back button stays reachable on long-scrolling pages, e.g. Add Activity. */
+.page-header { min-height: 130px; padding: var(--safe-top) 0 16px; display: flex; align-items: flex-end; gap: 10px; position: sticky; top: 0; z-index: 5; background: var(--bg); }
 .page-header.with-back { padding-left: 42px; }
 .page-title-row { position: relative; }.page-title-row > .icon-button { position: absolute; left: -42px; top: 50%; transform: translateY(-50%); }
 .page-header h1, .hero-title h1, .detail-content h1 { font: 700 38px/1.15 var(--font-heading); color: var(--dark-purple); margin: 0; }
