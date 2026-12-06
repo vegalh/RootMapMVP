@@ -99,7 +99,10 @@ async function suggest(request) {
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, "X-Title": "RootMap" },
       body: JSON.stringify({
         model: process.env.OPENROUTER_MODEL || "anthropic/claude-haiku-5.5",
-        max_tokens: 400,
+        // Reasoning off: with it on, hidden reasoning used up max_tokens and the JSON was cut off mid-answer
+        // (found on the live function 2026-12-06: 3 of 6 replies truncated). Answers are ~200 tokens.
+        max_tokens: 1000,
+        reasoning: { enabled: false },
         temperature: 0.3,
         messages: [
           { role: "system", content: SYSTEM },
