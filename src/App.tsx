@@ -862,8 +862,11 @@ export default function App() {
       const result = await attempt();
       if (result.ok) {
         if (welcomeStart === "show") await saveSetting(WELCOME_KEY, "done");
-        // Always land on Today after signing in, whether from the first-run Welcome screen or Profile > Sign in.
-        afterSwitchTo(then ?? { toast: t.signedInAs.replace("{email}", email), screen: "today" });
+        // Profile > Sign in now lands on Today, not back on Profile (an earlier bug). The Welcome flow already
+        // lands on Today by omitting `screen` here (the reload falls back to parsing the address, which is empty at
+        // that point). Omitting `screen` is also what lets a signed-out invitation link's sign-in return straight to
+        // the same #/invite/<token> address instead of being redirected away from it (see "invitingSignedOut" below).
+        afterSwitchTo(then ?? { toast: t.signedInAs.replace("{email}", email), screen: screen === "signIn" ? "today" : undefined });
       }
       return result;
     } finally {

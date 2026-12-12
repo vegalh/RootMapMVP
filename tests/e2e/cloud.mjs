@@ -190,7 +190,8 @@ try {
     await u.click("Back");
     await u.signInWithPassword(email);
     assert.ok(!(await page.eval(`!!document.querySelector(".password-form")`)), "not asked again");
-    assert.ok(await page.eval(`document.querySelector(".profile-page") !== null`), "back on Profile");
+    // Sign-in always lands on Today now, even when started from Profile (an earlier bug sent it back to Profile).
+    assert.ok(await page.eval(`document.querySelector(".today-page") !== null`), "lands on Today");
     const state = await u.cloudState();
     assert.equal(state.user.userId, userId);
     assert.equal(state.account.familyId, familyId);
