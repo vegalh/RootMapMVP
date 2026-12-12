@@ -72,17 +72,19 @@ No API key is in the repo: the build refuses secret keys in any `VITE_` variable
 
 ## Tests
 
-The states and what each should look like are in [PROPOSAL.md](PROPOSAL.md), "States to test". All tests below were run on **2026-12-06 at about 16:45 EST**, after the last change to the code (`44d61d9`, the Vercel function). The live site serves the build of `00a2a72`; the commit after it changed only the Vercel function.
+The states and what each should look like are in [PROPOSAL.md](PROPOSAL.md), "States to test". All tests below were run on **2026-12-11 at about 22:25 EST**, after the last change to the code (`c5366d9`, the sign-in/invitation fix). The live site serves the build of `c5366d9`.
 
 | Suite | Where it ran | Result |
 |---|---|---|
 | Unit tests, `npm test` (incl. [tests/unit/ask.test.ts](tests/unit/ask.test.ts): validation, keyword fallback, timeouts, the limit, what is sent) | my laptop | 271 passed, 0 failed |
 | `npm run typecheck` | my laptop | no errors |
-| Daily limit, [tests/db/suggestions.test.ts](tests/db/suggestions.test.ts) | local Supabase, and GitHub Actions on `901ce70` | 4 passed, 0 failed (CI: all database suites passed) |
+| Daily limit, [tests/db/suggestions.test.ts](tests/db/suggestions.test.ts) | local Supabase, and GitHub Actions on `c5366d9` | all database suites passed in CI (run `48919360896`) |
 | Browser test of every state with a stub function, `npm run test:e2e:ask` | my laptop, headless Chrome at 390 px | 14 passed, 0 failed |
-| The same browser test **on the live link**, `RM_BASE=https://vegalh.github.io/rootmapmvp/ npm run test:e2e:ask` | live site + live Vercel function with the model | 7 passed, 0 failed, 8 skipped (states that need the stub's slow, broken or limited answers); the live question got model suggestions: *Pouring to 3 Cups*, *Getting Water*, *Pouring Stars* |
+| The same browser test **on the live link**, `RM_BASE=https://vegalh.github.io/rootmapmvp/ npm run test:e2e:ask` | live site + live Vercel function with the model | 7 passed, 0 failed, 8 skipped (states that need the stub's slow, broken or limited answers); the live question got model suggestions: *Washing Dishes*, *Washing Greens*, *Sponge and Water Tray* |
+| Full browser suite, `npm run test:e2e:cloud` (10 files, incl. sign-in and invitation links) | my laptop, local Supabase | 119 passed, 0 failed |
+| Full browser suite with the cloud off, `npm run test:e2e` (15 suites) | my laptop | all passed |
 
-**State by state, on the live link** (phone size in headless Chrome, 2026-12-02; states 1 and 11 rechecked 2026-12-06, plus screenshots I looked at):
+**State by state, on the live link** (phone size in headless Chrome, 2026-12-02; states 1 and 11 rechecked 2026-12-06 and again 2026-12-11, plus screenshots I looked at):
 
 | # | State | Result |
 |---|---|---|
@@ -94,7 +96,7 @@ The states and what each should look like are in [PROPOSAL.md](PROPOSAL.md), "St
 | 8 | Hidden | Pass: `npm run dev` without `VITE_ROOTMAP_ASK_URL` shows no Ask box. |
 | 9 | Ready | Pass: the card on Today and on Discover, with chips for both demo children and the privacy line. |
 | 10 | Loading | Pass: "Finding ideas…". |
-| 11 | Suggestions from the model | Pass (2026-12-06): "he wants to wash the dishes with me" → *Washing Dishes*, *Hand Washing*, *Cleaning Mirror*, each with a one-sentence reason; "my toddler keeps pouring water onto tissues" → *Pouring to 3 Cups*, *Pouring Stars*, *Getting Water*; "他总想帮我洗碗" → Chinese reasons with *Washing Dishes* first. |
+| 11 | Suggestions from the model | Pass (2026-12-06, and again 2026-12-11 after the Vercel fix below): "he wants to wash the dishes with me" → *Washing Dishes*, *Washing Greens*, *Sponge and Water Tray*, each with a one-sentence reason; "my toddler keeps pouring water onto tissues" → *Pouring to 3 Cups*, *Pouring Stars*, *Getting Water*; "他总想帮我洗碗" → Chinese reasons with *Washing Dishes* first. |
 | 12 | Chinese | Pass: Chinese card, placeholder, privacy line and fallback line. |
 | 13 | Two children | Checked with the stub (each chip sends its child's age; a suggestion outside it is dropped). |
 | 14 | Empty question | Pass: Ask stays disabled; nothing is sent. |
@@ -102,6 +104,8 @@ The states and what each should look like are in [PROPOSAL.md](PROPOSAL.md), "St
 **A test that failed, and its fix:** the first live run failed. Vercel answered the browser's CORS preflight with a 404, so the live site could never reach the function and always fell back to keywords. The stub tests couldn't catch this. Fixed in [`2574fe5`](https://github.com/vegalh/RootMapMVP/commit/2574fe5) and confirmed by the second live run.
 
 **A second failure, and its fix (2026-12-06):** once the key was set, the live function still answered "model unavailable". The Vercel logs showed the model's JSON was cut off: hidden reasoning used up the 400-token limit before the answer was finished (3 of 6 tries in a local rerun). Fixed in `44d61d9` by turning reasoning off and allowing 1000 tokens; then 8 of 8 tries were complete, about 1.5 s each.
+
+**A third failure, and its fix (2026-12-11):** re-running the live test after an unrelated push found the live function answering every request with a 404, which the browser reported as a CORS error. Two Vercel project settings, not app code, were at fault: (1) "Vercel Authentication" (Deployment Protection) had become enabled for Production, returning a 401 for every public request; (2) the project's GitHub auto-deploy had no Root Directory set, so a routine push to `main` built from the repo root instead of `ask-api/`, silently replacing the working production deployment with one missing the function entirely. Fixed by scoping Deployment Protection to preview deployments only, setting the project's Root Directory to `ask-api`, and redeploying to production; confirmed by the live `test:e2e:ask` run above (7 passed, 0 failed) and the real suggestions in state 11. No app code changed; this was Vercel project configuration only.
 
 **Known weak spot:** without the model, word-by-word matching can pick a loosely related song (for a 3-year-old, "pouring water onto tissues" also matches *Au Clair de la Lune*). The model path is what fixes this.
 
